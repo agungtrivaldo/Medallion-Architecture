@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 02, 03, 05
 
-**Status:** needs-triage (all checks passed 2026-11-25; awaiting owner review)
+**Status:** resolved
 
 - [x] Starts from `docker compose down -v` with no manual edits to tracked files at any step.
 - [x] Steps 0–3 pass as written in the contract (stack up, `bootstrap` exits 0 and `bronze` exists, 9 source tables seeded).
@@ -12,3 +12,6 @@
 - [x] Steps 6a–6g pass as written in the contract, including the validity guard (6c), so no check passes on zero rows.
 - [x] Peak memory across the whole run is recorded.
 - [x] `PROJECT_STATUS.md` shows every step passed with the date, and the milestone is marked done.
+
+## Comments
+2026-11-25: reviewed and closed by the owner.

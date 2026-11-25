@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately). Recommended after 01, so the owner has seen a real DAG run first.
 
-**Status:** needs-triage
+**Status:** resolved
 
 - [x] The owner proposes the order of DAG runs and `INCREMENTAL` seeds, and it is evaluated against both goals (a) and (b).
 - [x] The design states what each DAG run must show, including which tables are expected to take the `MERGE` path and which take CTAS.
@@ -39,3 +39,6 @@ Decisions:
 - Reconciliation after the `INCREMENTAL` seed + run #2 still demands an exact match with the source. This holds only because the seed issues no `DELETE` (fact: `scripts/initial_data.py` only inserts and updates). The Bronze `MERGE` has no delete branch and its source query never sees a deleted row, so any source delete would leave `brz_rows > src_rows` by the number of deleted rows: expected under the validity boundary, not a bug.
 
 Still open: none. Written into the spec on 2026-11-24 (steps 6a–6g, Idempotency check, Validity boundary). Implementation split into tickets 05 (seed mode argument) and 06 (snapshot comparison script).
+
+## Comments
+2026-11-25: reviewed and closed by the owner.

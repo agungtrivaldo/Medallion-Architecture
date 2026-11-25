@@ -7,7 +7,8 @@ Last updated: 2026-11-25
 ## Active
 
 - **Phase:** 0, Foundation & Stabilization (`docs/vision.md`)
-- **Milestone:** M0.1, Reproducible core stack + verified Bronze baseline ([spec](.scratch/phase-0/spec.md)). **Acceptance run (ticket 04) passed 2026-11-25; awaiting owner sign-off to mark M0.1 done.**
+- **Milestone:** M0.1, Reproducible core stack + verified Bronze baseline ([spec](.scratch/phase-0/spec.md)). **Done 2026-11-25** (acceptance run below, signed off by the owner).
+- **Next milestone:** M0.2, dbt / Silver (not yet specified; see the spec's Later milestones)
 
 ## M0.1 acceptance run (ticket 04), 2026-11-25
 
@@ -41,10 +42,9 @@ Earlier per-step development results (2026-11-22 to 2026-11-24) are in the spec'
 
 ## Next steps
 
-Tickets: `.scratch/phase-0/issues/` (01 resolved; 02, 03, 04, 05 done pending owner review; 06 wontfix). The 2026-11-25 changes (spec step 4/7, this file, ticket 04) are not committed yet.
+Tickets: `.scratch/phase-0/issues/` (01–05 resolved; 06 wontfix).
 
-1. Owner reviews the acceptance results, closes tickets 02–05, and signs off M0.1.
-2. Then plan M0.2 (dbt / Silver).
+1. Specify M0.2 (dbt / Silver) in the spec, then break it into tickets.
 
 ## Pending decisions
 

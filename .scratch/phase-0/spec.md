@@ -93,7 +93,7 @@ Accepted for M0.1; fixed in Phase 1. Listed so nobody mistakes them for intended
 
 # Part 2: Work left for M0.1
 
-Steps 0–3 passed on 2026-11-22. The remaining work is tracked as tickets (one file each; details and acceptance checklists live there, not here):
+**M0.1 done 2026-11-25:** acceptance run (ticket 04) passed and the owner signed off; tickets 01–05 resolved. Steps 0–3 passed on 2026-11-22. The work was tracked as tickets (one file each; details and acceptance checklists live there, not here):
 
 | Ticket | Blocked by |
 |---|---|
