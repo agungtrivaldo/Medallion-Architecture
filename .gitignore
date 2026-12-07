@@ -9,9 +9,17 @@ __pycache__/
 # Airflow runtime output (mounted into the containers)
 airflow_logs/
 
+# dbt runtime output (logs, compiled SQL, artifacts)
+dbt_config/logs/
+dbt_config/target/
+logs/
+
 # Secrets: keep real values local, commit only the template
 .env
 !.env.example
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Personal learning notes (not part of the project)
+learning/

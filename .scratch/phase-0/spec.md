@@ -195,3 +195,26 @@ From `docker compose down -v`, steps 0–7 passed in one run with no edits to tr
 - Unpausing a freshly created DAG made the scheduler create exactly one run, `scheduled__2026-11-24T00:00:00+00:00`, within seconds; this confirms the step 4 assumption. No second scheduled run appeared during the test.
 - The table printed by `airflow dags unpause` showed `True`; `airflow dags list` right afterwards showed `paused = False`, and the run started. Trust `airflow dags list`, not the unpause output.
 - `airflow dags state` takes an execution date, not a run ID; poll `airflow dags list-runs -d etl_pipeline` and match the full run ID instead.
+
+### 2026-11-29: M0.2 prep, where dbt runs (option B draft)
+
+Options compared: (A) `dbt-trino` in `_PIP_ADDITIONAL_REQUIREMENTS`, (B) custom Airflow image, (C) separate dbt container. Not yet decided by the owner. Draft of B written to `airflow/Dockerfile` (untracked, not referenced by `docker-compose.yml`). Facts from throwaway containers of `apache/airflow:2.9.1` (Python 3.12.3):
+
+- Installing `dbt-trino` into Airflow's Python upgrades 8 Airflow libraries (e.g. `protobuf` 4.25.3 -> 6.33.6, `click` 8.1.7 -> 8.5.1, `opentelemetry-api` 1.24.0 -> 1.45.2). Applies to A and to B without a venv. Unpinned, pip was still backtracking after 5 minutes.
+- Pinning only `dbt-trino==1.10.6` pulled a mismatched `dbt-core` 1.12.7. `dbt-core==1.12.7` + `dbt-trino==1.12.0` resolve together.
+- The official 2.9.1 constraints file pins `apache-airflow-providers-trino==5.6.3`, which conflicts with the 5.7.0 the DAG uses, so the draft does not use it.
+- The draft image (`medallion-airflow:draft`, 2.56 GB vs 2.01 GB base) built in 2.5 min. dbt runs from its own venv via a `/usr/local/bin/dbt` symlink; Airflow's library versions are unchanged and `import dbt` fails from Airflow's Python (isolation works). Prepending the venv's `bin` to `PATH` would make `python` resolve to the venv, which has no `airflow` module.
+- Untested: Airflow webserver/scheduler running on this image, and the dbt task itself (needs `dbt_project.yml`, `profiles.yml`, sources file).
+- `/var/run/docker.sock` is mounted into both Airflow containers (`docker-compose.yml` lines 121, 152), but no DAG or plugin uses Docker. This grants root-equivalent host access for no purpose. Removal is an infrastructure change and needs owner approval.
+
+### 2026-12-07: option B wired into the stack
+
+Owner decided option B and mounting the dbt project (not `COPY`). Owner-approved `docker-compose.yml` change for `airflow` and `airflow-scheduler`: `build: ./airflow` (image `medallion-airflow:2.9.1-dbt`), `_PIP_ADDITIONAL_REQUIREMENTS` removed, `/var/run/docker.sock` mount removed, `dbt_config` mount changed from the absolute path of an old repo location (an empty root-owned folder) to `./dbt_config`.
+
+Validated with `docker compose up -d airflow airflow-scheduler` from stopped containers:
+
+- `/health` 200 after 66 s (including Postgres start and `airflow db migrate`); 0 `pip install` lines in the container log.
+- Airflow's Python: `apache-airflow` 2.9.1, `apache-airflow-providers-trino` 5.7.0, `minio` 7.2.20, `protobuf` 4.25.3, `click` 8.1.7 (unchanged); `import dbt` fails (isolation holds).
+- `dbt --version`: core 1.12.7, trino 1.12.0.
+- `/opt/airflow/dbt_config` shows `snapshots/`; `/var/run/docker.sock` absent; `etl_pipeline` loads with no import errors.
+- Untested: a full DAG run on this image; the dbt task (still no `dbt_project.yml` / `profiles.yml`).

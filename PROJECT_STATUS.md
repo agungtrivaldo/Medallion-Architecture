@@ -2,7 +2,7 @@
 
 Snapshot of where the project is. Definitions and acceptance criteria live in the spec; this file only points at them.
 
-Last updated: 2026-11-25
+Last updated: 2026-12-07
 
 ## Active
 
@@ -45,6 +45,8 @@ Earlier per-step development results (2026-11-22 to 2026-11-24) are in the spec'
 Tickets: `.scratch/phase-0/issues/` (01–05 resolved; 06 wontfix).
 
 1. Specify M0.2 (dbt / Silver) in the spec, then break it into tickets.
+2. Where dbt runs: **decided 2026-12-07, option B** (custom Airflow image `airflow/Dockerfile`, dbt in its own venv), dbt project **mounted** from `./dbt_config` (`COPY` left for a future CI/CD build). Wired into `docker-compose.yml` and validated 2026-12-07 (spec Part 3, entry 2026-12-07); `docker.sock` mount removed. Record both decisions as an ADR.
+3. Next: make the dbt project runnable (`dbt_project.yml`, `profiles.yml`, sources), as part of specifying M0.2.
 
 ## Pending decisions
 

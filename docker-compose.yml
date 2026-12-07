@@ -99,7 +99,9 @@ services:
     restart: "no"
 
   airflow:
-    image: apache/airflow:2.9.1
+    # Custom image: Airflow extras + dbt in its own venv (airflow/Dockerfile).
+    build: ./airflow
+    image: medallion-airflow:2.9.1-dbt
     container_name: airflow
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
@@ -108,7 +110,6 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
       # Airflow reads AIRFLOW_CONN_<ID> as connection <id>; the DAG uses trino_conn.
       AIRFLOW_CONN_TRINO_CONN: trino://admin@trino:8080/
-      _PIP_ADDITIONAL_REQUIREMENTS: minio apache-airflow-providers-trino==5.7.0
     depends_on:
       postgres:
         condition: service_healthy
@@ -118,8 +119,7 @@ services:
       - ./dags:/opt/airflow/dags
       - ./airflow_logs:/opt/airflow/logs
       - ./airflow_plugins:/opt/airflow/plugins
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /home/agung/medalion/Medallion-Architecture/dbt_config:/opt/airflow/dbt_config
+      - ./dbt_config:/opt/airflow/dbt_config
     # The webserver's pid file lives in the container's writable layer, so it
     # survives `docker compose stop`/`start`. If its old PID belongs to a live
     # process after a restart, gunicorn refuses to start ("Already running on
@@ -132,7 +132,9 @@ services:
               exec airflow webserver"
 
   airflow-scheduler:
-    image: apache/airflow:2.9.1
+    # Custom image: Airflow extras + dbt in its own venv (airflow/Dockerfile).
+    build: ./airflow
+    image: medallion-airflow:2.9.1-dbt
     container_name: airflow-scheduler
     depends_on:
       postgres:
@@ -144,11 +146,9 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       # Airflow reads AIRFLOW_CONN_<ID> as connection <id>; the DAG uses trino_conn.
       AIRFLOW_CONN_TRINO_CONN: trino://admin@trino:8080/
-      _PIP_ADDITIONAL_REQUIREMENTS: minio apache-airflow-providers-trino==5.7.0
     volumes:
       - ./dags:/opt/airflow/dags
       - ./airflow_logs:/opt/airflow/logs
       - ./airflow_plugins:/opt/airflow/plugins
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /home/agung/medalion/Medallion-Architecture/dbt_config:/opt/airflow/dbt_config
+      - ./dbt_config:/opt/airflow/dbt_config
     command: airflow scheduler
